@@ -5,6 +5,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![Workflow: Review First](https://img.shields.io/badge/workflow-review--first-00FF9D.svg)]()
 
+<div align="center">
+  <img src="assets/leadsniper-pipeline-demo.gif" alt="LeadSniper Signal Collection & Review-First Scoring Pipeline" width="95%" />
+</div>
+
 LeadSniper is a B2B lead research workspace for collecting public signals, scoring prospects, reviewing context, and exporting clean lead batches.
 
 Dashboard demo: open [`index.html`](index.html) for a static workspace with a sample lead queue, filters, workflow notes, and export preview.
