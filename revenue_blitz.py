@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """
 REVENUE BLITZ — Opens all bid targets in browser + copies bid text to clipboard
-Run this script and it opens all 7 gig URLs for rapid bidding.
+Run this script and it opens all gig URLs for rapid bidding.
 """
 import webbrowser
 import time
-import subprocess
 
 # All target URLs — highest priority first
 TARGETS = [
@@ -58,7 +57,7 @@ def main():
     print()
     
     for i, target in enumerate(TARGETS, 1):
-        print(f"  [{i}/7] {target['name']}")
+        print(f"  [{i}/{len(TARGETS)}] {target['name']}")
         print(f"        -> {target['action']}")
         print(f"        -> {target['url']}")
         webbrowser.open(target['url'])
@@ -66,7 +65,7 @@ def main():
         print()
     
     print("=" * 60)
-    print("  DONE - ALL 7 TABS OPENED!")
+    print(f"  DONE - ALL {len(TARGETS)} TABS OPENED!")
     print()
     print("  QUICK REFERENCE:")
     print("  * For r/slavelabour posts: Comment '$bid' first, then DM")

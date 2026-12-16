@@ -13,7 +13,12 @@ Features:
   - CSV + JSON export
   - Campaign-ready DM generation
 """
-import os, sys, json, csv, time, re, hashlib, urllib.request
+import os
+import sys
+import json
+import csv
+import time
+import urllib.request
 from pathlib import Path
 from datetime import datetime
 from dotenv import load_dotenv
@@ -22,10 +27,11 @@ load_dotenv()
 
 # ── M4ST LLM Integration ──────────────────────────────────────────────
 # Try to import M4ST's 73-key fallback router first, then fall back to Groq SDK
-_M4ST_ROOT = Path(os.getenv("OPENWORK_CONFIG", ""))
+_OPENWORK_CONFIG = os.getenv("OPENWORK_CONFIG", "").strip()
+_M4ST_ROOT = Path(_OPENWORK_CONFIG) if _OPENWORK_CONFIG else None
 _LLM_MODULE = None
 
-if _M4ST_ROOT.exists():
+if _M4ST_ROOT and _M4ST_ROOT.exists():
     sys.path.insert(0, str(_M4ST_ROOT / "mcp_servers"))
     try:
         from llm_fallback import chat_complete as m4st_chat
@@ -337,8 +343,15 @@ def export_leads(leads: list, base_name: str = "leads"):
     # CSV export
     csv_file = f"{base_name}_{ts}.csv"
     if leads:
+        fieldnames: list[str] = []
+        seen_fields: set[str] = set()
+        for lead in leads:
+            for key in lead.keys():
+                if key not in seen_fields:
+                    seen_fields.add(key)
+                    fieldnames.append(key)
         with open(csv_file, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=leads[0].keys())
+            writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
             writer.writeheader()
             writer.writerows(leads)
 
@@ -412,7 +425,7 @@ def run_full_pipeline():
     all_leads.sort(key=lambda x: x.get("score", 0), reverse=True)
 
     # Generate AI pitches for top leads
-    top_leads = [l for l in all_leads if l.get("score", 0) >= 30]
+    top_leads = [lead for lead in all_leads if lead.get("score", 0) >= 30]
     print(f"  [*] {len(top_leads)} high-intent leads (score >= 30)")
 
     if _LLM_MODULE:
@@ -434,17 +447,20 @@ def run_full_pipeline():
     print("=" * 60)
     print(f"   Total Leads:    {len(all_leads)}")
     print(f"   High Intent:    {len(top_leads)} (score >= 30)")
-    print(f"   With Pitches:   {sum(1 for l in all_leads if l.get('ai_pitch'))}")
+    print(f"   With Pitches:   {sum(1 for lead in all_leads if lead.get('ai_pitch'))}")
     print(f"   Platforms:      Reddit + {'GitHub' if os.getenv('GITHUB_TOKEN') else 'Reddit only'}")
     print(f"   LLM Engine:     {_LLM_MODULE or 'template-only'}")
 
     # Score distribution
     buckets = {"🔥 Hot (70+)": 0, "🟡 Warm (30-69)": 0, "❄️ Cold (<30)": 0}
-    for l in all_leads:
-        s = l.get("score", 0)
-        if s >= 70: buckets["🔥 Hot (70+)"] += 1
-        elif s >= 30: buckets["🟡 Warm (30-69)"] += 1
-        else: buckets["❄️ Cold (<30)"] += 1
+    for lead in all_leads:
+        s = lead.get("score", 0)
+        if s >= 70:
+            buckets["🔥 Hot (70+)"] += 1
+        elif s >= 30:
+            buckets["🟡 Warm (30-69)"] += 1
+        else:
+            buckets["❄️ Cold (<30)"] += 1
     for label, count in buckets.items():
         print(f"   {label}: {count}")
     print("=" * 60)

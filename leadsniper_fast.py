@@ -11,8 +11,8 @@ def scan_reddit_no_auth(subreddits, keywords, limit=25):
         url = f"https://www.reddit.com/r/{sub}/new.json?limit={limit}"
         try:
             req = urllib.request.Request(url, headers=headers)
-            with urllib.request.urlopen(req) as response:
-                data = json.loads(response.read().decode())
+            with urllib.request.urlopen(req, timeout=15) as response:
+                data = json.loads(response.read().decode("utf-8"))
                 for post in data['data']['children']:
                     title = post['data']['title']
                     body = post['data'].get('selftext', '')
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     
     leads = scan_reddit_no_auth(TARGET_SUBS, KEYWORDS, limit=30)
     
-    with open("fast_leads.json", "w") as f:
+    with open("fast_leads.json", "w", encoding="utf-8") as f:
         json.dump(leads, f, indent=4)
         
     print(f"\n[*] DONE! {len(leads)} raw leads extracted to fast_leads.json")

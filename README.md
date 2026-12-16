@@ -46,6 +46,16 @@ pip install -e .[dev]
 
 ## Local Demo
 
+### 1. Offline Python Quickstart Demo
+
+Run the offline scoring, template pitch generation, and mixed-schema JSON/CSV export demo (writes to a temporary directory, no API keys required):
+
+```bash
+python demos/quickstart_demo.py
+```
+
+### 2. Static Review Dashboard
+
 ```bash
 python -m http.server 8765
 ```
@@ -55,6 +65,18 @@ Then open:
 ```text
 http://127.0.0.1:8765/index.html
 ```
+
+## Python Scripts
+
+| Script | Purpose |
+|---|---|
+| `leadsniper.py` | Full pipeline: Reddit/GitHub scanning, intent scoring (`0-100`), AI/template pitch generation, dedup, and JSON/CSV export |
+| `leadsniper_fast.py` | Zero-key no-auth Reddit scanner writing `fast_leads.json` |
+| `github_lead_scraper.py` | GitHub user & public commit email intelligence scraper |
+| `fresh_gig_scanner.py` | Targeted freelance/gig subreddit keyword scanner |
+| `cold_email_engine.py` | SMTP outreach engine with AI/template personalization and rate limiting |
+| `revenue_blitz.py` | Opens configured gig target URLs in browser for rapid bidding |
+| `convert_leads.py` | Converts/normalizes exported lead batches |
 
 ## Security Notes
 
@@ -75,7 +97,7 @@ http://127.0.0.1:8765/index.html
 ## Tests
 
 ```bash
-pytest tests -q
+pytest tests/ -v
 ```
 
 ## License

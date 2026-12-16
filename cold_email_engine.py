@@ -12,7 +12,12 @@ Features:
   - Send tracking & reporting
   - CSV lead ingestion
 """
-import csv, smtplib, time, os, sys, json
+import csv
+import smtplib
+import time
+import os
+import sys
+import json
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from datetime import datetime
@@ -22,10 +27,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # ── M4ST LLM Integration ──────────────────────────────────────────────
-_M4ST_ROOT = Path(os.getenv("OPENWORK_CONFIG", ""))
+_OPENWORK_CONFIG = os.getenv("OPENWORK_CONFIG", "").strip()
+_M4ST_ROOT = Path(_OPENWORK_CONFIG) if _OPENWORK_CONFIG else None
 _LLM_MODULE = None
 
-if _M4ST_ROOT.exists():
+if _M4ST_ROOT and _M4ST_ROOT.exists():
     sys.path.insert(0, str(_M4ST_ROOT / "mcp_servers"))
     try:
         from llm_fallback import chat_complete as m4st_chat
@@ -95,7 +101,6 @@ class ColdEmailEngine:
         """Generate personalized subject + body for a lead."""
         username = lead.get("Username", lead.get("username", "there"))
         company = lead.get("Company", lead.get("company", ""))
-        email = lead.get("Email", lead.get("email", ""))
         website = lead.get("Website/Blog", lead.get("website", ""))
 
         # AI-generated pitch
@@ -179,10 +184,10 @@ Anuj (M4ST Autonomous Systems)"""
             return
 
         # Filter leads with valid emails
-        valid = [l for l in leads if l.get('Email') and
-                 '@' in l.get('Email', '') and
-                 'noreply' not in l.get('Email', '').lower() and
-                 l.get('Email') != 'Requires Manual Check']
+        valid = [lead for lead in leads if lead.get('Email') and
+                 '@' in lead.get('Email', '') and
+                 'noreply' not in lead.get('Email', '').lower() and
+                 lead.get('Email') != 'Requires Manual Check']
 
         print(f"[*] {len(valid)} valid targets out of {len(leads)} total")
         print(f"[*] Delay: {delay}s between emails | Max: {max_emails}")

@@ -4,7 +4,10 @@ FRESH GIG SCANNER v2 — Continuous Reddit scraper for new gig opportunities.
 Searches multiple subreddits for tasks posted in the last 24 hours.
 Runs while you eat. Results saved to fresh_gigs_<timestamp>.json
 """
-import json, time, urllib.request, urllib.parse
+import json
+import time
+import urllib.request
+import urllib.parse
 from datetime import datetime, timezone
 
 HEADERS = {

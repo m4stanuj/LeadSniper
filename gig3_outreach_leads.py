@@ -10,7 +10,10 @@ Targets: Architects, Interior Designers, Real Estate Developers,
 
 Platforms: Reddit, GitHub (for design tool companies)
 """
-import json, time, urllib.request, urllib.parse
+import json
+import time
+import urllib.request
+import urllib.parse
 from datetime import datetime
 
 HEADERS = {
