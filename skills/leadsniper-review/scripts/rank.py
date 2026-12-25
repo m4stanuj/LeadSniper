@@ -39,8 +39,8 @@ def rank(rows):
         if key in seen:
             seen[key]["duplicates"].append(index)
             continue
-        signals = {k: v for k, v in INTENT_SCORES.items() if k in text}
-        signals.update({k: -20 for k in NEGATIVE_SIGNALS if k in text})
+        signals = {k: v for k, v in INTENT_SCORES.items() if k in key}
+        signals.update({k: -20 for k in NEGATIVE_SIGNALS if k in key})
         result = {"row": index, "score": max(0, min(100, sum(signals.values()))),
                   "signals": signals, "duplicates": []}
         seen[key] = result
