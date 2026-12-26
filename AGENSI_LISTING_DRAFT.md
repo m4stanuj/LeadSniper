@@ -28,7 +28,7 @@ The ZIP contains one top-level folder, leadsniper-review/, with SKILL.md at that
 Agensi materializes each included script as a standalone temporary file. The skill therefore runs the supplied script path against a separate temporary JSON input file; it does not rely on reading sibling package files from the script.
 
 ## Suggested price
-$9.99 one-time as a launch hypothesis. The listing is free and non-exclusive; Agensi's creator share is 70%. Compare conversion and refund data before changing price.
+Free beta for an initial 7–14-day feedback cycle, then test $5.00 one-time. Agensi's creator share is 70%; free listings do not require payout setup. Consider $9.99 only after verified usage and positive reviews. This is a pricing hypothesis, not a demand forecast.
 
 ## Evidence and limitations
 - Source repository: https://github.com/m4stanuj/LeadSniper
