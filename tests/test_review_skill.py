@@ -18,6 +18,8 @@ def test_offline_skill_example():
     rows = json.loads(subprocess.check_output(
         [sys.executable, "scripts/rank.py", "references/sample.json"], cwd=root
     ))
+    expected = json.loads((root / "references" / "example-output.json").read_text(encoding="utf-8"))
+    assert rows == expected
     assert [(r["row"], r["score"]) for r in rows] == [(2, 100), (3, 45), (1, 0)]
     assert rows[1]["duplicates"] == [4]
 
