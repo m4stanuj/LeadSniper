@@ -1,5 +1,6 @@
 """Build a minimal, review-first Agensi ZIP from the isolated LeadSniper skill."""
 from __future__ import annotations
+
 import argparse
 import os
 import tempfile
@@ -14,21 +15,25 @@ PACKAGE_FILES = (
     ("references/method.md", "references/method.md"),
 )
 
+
 def package_skill(skill_dir: Path, output: Path) -> tuple[str, ...]:
-    """Create a deterministic ZIP with SKILL.md at its archive root."""
+    """Create a ZIP with SKILL.md at its archive root."""
     source = skill_dir.resolve()
     destination = output.resolve()
     if destination == source or source in destination.parents:
         raise ValueError("Output ZIP must be outside the source skill directory")
+
     files: list[tuple[Path, str]] = []
     for relative, archive_name in PACKAGE_FILES:
         candidate = source / relative
         if candidate.is_symlink() or not candidate.is_file():
             raise ValueError(f"Required regular file is missing: {relative}")
         files.append((candidate, archive_name))
+
     skill_text = (source / "SKILL.md").read_text(encoding="utf-8")
-    if not skill_text.startswith("---\\n") or "name:" not in skill_text or "description:" not in skill_text:
+    if not skill_text.startswith("---\n") or "name:" not in skill_text or "description:" not in skill_text:
         raise ValueError("SKILL.md must contain name and description frontmatter")
+
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary_name = ""
     try:
@@ -43,7 +48,9 @@ def package_skill(skill_dir: Path, output: Path) -> tuple[str, ...]:
     finally:
         if temporary_name and os.path.exists(temporary_name):
             os.unlink(temporary_name)
+
     return tuple(name for _, name in files)
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -58,6 +65,7 @@ def main() -> int:
     for name in included:
         print(f"- {name}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
