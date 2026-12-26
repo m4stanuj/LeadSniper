@@ -72,7 +72,7 @@ http://127.0.0.1:8765/index.html
 |---|---|
 | `leadsniper.py` | Full pipeline: Reddit/GitHub scanning, intent scoring (`0-100`), AI/template pitch generation, dedup, and JSON/CSV export |
 | `leadsniper_fast.py` | Zero-key no-auth Reddit scanner writing `fast_leads.json` |
-| `github_lead_scraper.py` | GitHub user & public commit email intelligence scraper |
+| `github_lead_scraper.py` | GitHub public profile metadata (no personal email harvesting) |
 | `fresh_gig_scanner.py` | Targeted freelance/gig subreddit keyword scanner |
 | `cold_email_engine.py` | SMTP outreach engine with AI/template personalization and rate limiting |
 | `revenue_blitz.py` | Opens configured gig target URLs in browser for rapid bidding |
@@ -83,7 +83,7 @@ http://127.0.0.1:8765/index.html
 - Keep API keys in `.env`; never commit secrets.
 - Use public or explicitly authorized data sources only.
 - Review lead context before exporting or using a list.
-- This repo should not send emails or messages without explicit user action.
+- Outbound email is disabled by default. The campaign engine requires `M4ST_ENABLE_OUTBOUND_EMAIL=true`, explicit per-row `outreach_consent=true` and non-empty `consent_evidence`; rows marked `do_not_contact` are excluded. Never use scraped personal contact details or send unsolicited bulk outreach.
 
 ## Example Batch Metrics
 
