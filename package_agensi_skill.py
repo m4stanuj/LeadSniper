@@ -7,33 +7,32 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-PACKAGE_FILES = (
-    ("SKILL.md", "SKILL.md"),
-    ("LICENSE", "LICENSE"),
-    ("scripts/rank.py", "scripts/rank.py"),
-    ("references/sample.json", "references/sample.json"),
-    ("references/method.md", "references/method.md"),
+ARCHIVE_ROOT = "leadsniper-review"
+SOURCE_FILES = (
+    "SKILL.md",
+    "LICENSE",
+    "scripts/rank.py",
+    "references/sample.json",
+    "references/method.md",
 )
+PACKAGE_FILES = tuple((name, f"{ARCHIVE_ROOT}/{name}") for name in SOURCE_FILES)
 
 
 def package_skill(skill_dir: Path, output: Path) -> tuple[str, ...]:
-    """Create a ZIP with SKILL.md at its archive root."""
+    """Create a ZIP with one top-level skill folder."""
     source = skill_dir.resolve()
     destination = output.resolve()
     if destination == source or source in destination.parents:
         raise ValueError("Output ZIP must be outside the source skill directory")
-
     files: list[tuple[Path, str]] = []
     for relative, archive_name in PACKAGE_FILES:
         candidate = source / relative
         if candidate.is_symlink() or not candidate.is_file():
             raise ValueError(f"Required regular file is missing: {relative}")
         files.append((candidate, archive_name))
-
     skill_text = (source / "SKILL.md").read_text(encoding="utf-8")
     if not skill_text.startswith("---\n") or "name:" not in skill_text or "description:" not in skill_text:
         raise ValueError("SKILL.md must contain name and description frontmatter")
-
     destination.parent.mkdir(parents=True, exist_ok=True)
     temporary_name = ""
     try:
@@ -48,7 +47,6 @@ def package_skill(skill_dir: Path, output: Path) -> tuple[str, ...]:
     finally:
         if temporary_name and os.path.exists(temporary_name):
             os.unlink(temporary_name)
-
     return tuple(name for _, name in files)
 
 
