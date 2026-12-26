@@ -17,10 +17,31 @@ INTENT_SCORES = {
     "tutorial": 5, "how to": 10, "anyone know": 10,
 }
 
-NEGATIVE_SIGNALS = [
-    "just curious", "learning", "student project", "homework",
-    "i built", "i made", "my project", "showcase",
-]
+NEGATIVE_SIGNALS = {
+    "no budget": -60,
+    "without budget": -60,
+    "budget not available": -60,
+    "budget unavailable": -60,
+    "unfunded": -60,
+    "unpaid": -60,
+    "exposure only": -40,
+    "commission only": -30,
+    "just curious": -20,
+    "learning": -20,
+    "student project": -20,
+    "homework": -20,
+    "i built": -20,
+    "i made": -20,
+    "my project": -20,
+    "showcase": -20,
+}
+
+NEGATED_BUDGET_PHRASES = (
+    "no budget",
+    "without budget",
+    "budget not available",
+    "budget unavailable",
+)
 
 
 def rank(rows):
@@ -39,10 +60,19 @@ def rank(rows):
         if key in seen:
             seen[key]["duplicates"].append(index)
             continue
-        signals = {k: v for k, v in INTENT_SCORES.items() if k in key}
-        signals.update({k: -20 for k in NEGATIVE_SIGNALS if k in key})
-        result = {"row": index, "score": max(0, min(100, sum(signals.values()))),
-                  "signals": signals, "duplicates": []}
+        negated_budget = any(phrase in key for phrase in NEGATED_BUDGET_PHRASES)
+        signals = {
+            term: score
+            for term, score in INTENT_SCORES.items()
+            if term in key and not (term == "budget" and negated_budget)
+        }
+        signals.update({term: score for term, score in NEGATIVE_SIGNALS.items() if term in key})
+        result = {
+            "row": index,
+            "score": max(0, min(100, sum(signals.values()))),
+            "signals": signals,
+            "duplicates": [],
+        }
         seen[key] = result
         results.append(result)
     return sorted(results, key=lambda item: -item["score"])
