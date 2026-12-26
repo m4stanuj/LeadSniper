@@ -142,9 +142,13 @@ Best,
 Anuj (M4ST Autonomous Systems)"""
         return subject, body
 
-    def send_email(self, to_email: str, subject: str, body: str) -> bool:
-        """Send a single email with tracking."""
-        if not self.server:
+    def send_email(
+        self, to_email: str, subject: str, body: str, *,
+        outreach_consent: bool = False, consent_evidence: str = "",
+    ) -> bool:
+        """Send only when outbound delivery is enabled and per-recipient consent is recorded."""
+        enabled = os.getenv("M4ST_ENABLE_OUTBOUND_EMAIL", "false").strip().lower() in {"1", "true", "yes"}
+        if not enabled or not outreach_consent or not consent_evidence.strip() or not self.server:
             return False
 
         msg = MIMEMultipart('alternative')
@@ -183,14 +187,30 @@ Anuj (M4ST Autonomous Systems)"""
             print(f"[-] Error reading CSV: {e}")
             return
 
-        # Filter leads with valid emails
-        valid = [lead for lead in leads if lead.get('Email') and
-                 '@' in lead.get('Email', '') and
-                 'noreply' not in lead.get('Email', '').lower() and
-                 lead.get('Email') != 'Requires Manual Check']
+        # Default-deny outbound delivery. Each recipient must have explicit,
+        # auditable opt-in and must not be on the do-not-contact list.
+        enabled = os.getenv("M4ST_ENABLE_OUTBOUND_EMAIL", "false").strip().lower() in {"1", "true", "yes"}
+        if not enabled:
+            print("[-] Outbound email disabled. Explicitly enable only after reviewing consent records.")
+            return
 
-        print(f"[*] {len(valid)} valid targets out of {len(leads)} total")
+        valid = [
+            lead for lead in leads
+            if lead.get("Email")
+            and "@" in lead.get("Email", "")
+            and "noreply" not in lead.get("Email", "").lower()
+            and lead.get("Email") != "Requires Manual Check"
+            and str(lead.get("outreach_consent", "")).strip().lower() in {"1", "true", "yes"}
+            and str(lead.get("consent_evidence", "")).strip()
+            and str(lead.get("do_not_contact", "")).strip().lower() not in {"1", "true", "yes"}
+        ]
+
+        print(f"[*] {len(valid)} consent-verified targets out of {len(leads)} total")
         print(f"[*] Delay: {delay}s between emails | Max: {max_emails}")
+
+        if not valid:
+            print("[-] No recipients have explicit consent evidence; nothing will be sent.")
+            return
 
         if not self.connect():
             return
@@ -199,7 +219,7 @@ Anuj (M4ST Autonomous Systems)"""
             target = lead['Email']
             subject, body = self.generate_pitch(lead)
 
-            if self.send_email(target, subject, body):
+            if self.send_email(target, subject, body, outreach_consent=True, consent_evidence=lead["consent_evidence"]):
                 print(f"  [+] SENT ({i+1}/{min(len(valid), max_emails)}): {target}")
             else:
                 print(f"  [-] FAIL ({i+1}): {target}")
