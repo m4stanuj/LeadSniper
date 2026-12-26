@@ -1,5 +1,19 @@
-# Interpreting the queue
+# Scoring method and limits
 
-The offline scorer follows the keyword weights in m4stanuj/LeadSniper at 423474cff8c401c2cae51dce904a09d153591ca1. Each matching substring counts once. Negative signals subtract 20 each. Scores are limited to 0–100. Exact duplicates after lowercasing and whitespace normalization share the first row. Ties retain input order.
+The scorer is deterministic and offline. It reads only the user-supplied title, body and service profile. It never follows source URLs or makes network requests.
 
-For the sample, row 2 scores 100, row 3 scores 45 and includes duplicate 4, and row 1 scores 0. The phrases “how to automate” and “how to” overlap. “No budget” can still score 80. Inspect the source text before making a recommendation. Non-English briefs need manual review.
+## 100-point rubric
+
+- Buyer intent: up to 25. Explicit phrases such as “looking for a developer”, “freelancer needed” or “paid project”.
+- Delivery need: up to 20. Concrete verbs such as build, integrate, automate, fix or deploy.
+- Budget: up to 15. A numeric currency amount receives the full component; a budget-related word without an amount receives only 4.
+- Timing: up to 10. Explicit urgency or deadline language.
+- Decision authority: up to 10. Explicit role phrases such as founder, owner, CEO or hiring manager.
+- Service fit: up to 20. Exact token overlap between the supplied service profile and brief text.
+- Negative signals: subtract 15 per phrase such as “homework”, “student project”, “unpaid” or “just curious”, capped at 45.
+
+Scores are clamped to 0–100. Exact duplicate title/body text after lowercasing and whitespace normalization is grouped under its first row. Results sort by score descending, then original row.
+
+## Limitations
+
+This is a keyword heuristic, not an ML model and not a buyer-verification service. It can miss synonyms, negation, sarcasm and non-English context. A numeric budget can be fictional. A role phrase does not prove that the author controls a budget. Profile overlap is token-based, not semantic. Always inspect the original public source yourself and verify that the opportunity is still open. Do not infer missing fields or treat a score as a probability of winning work.
