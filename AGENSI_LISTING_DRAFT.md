@@ -23,22 +23,25 @@ Prioritize manually supplied freelance and agency project briefs with transparen
 - Human review is required before acting on any result.
 
 ## Package contents
-The packaging helper includes only SKILL.md, LICENSE, scripts/rank.py, references/sample.json, and references/method.md. It deliberately excludes repository-wide collectors, GitHub email intelligence, SMTP outreach, environment files, and unrelated code.
+The ZIP contains one top-level folder, leadsniper-review/, with SKILL.md at that folder's root, plus LICENSE, scripts/rank.py, references/sample.json, and references/method.md. The packaging helper uses an explicit allowlist and excludes repository-wide collectors, GitHub email intelligence, SMTP outreach, environment files, and unrelated code.
+
+Agensi materializes each included script as a standalone temporary file. The skill therefore runs the supplied script path against a separate temporary JSON input file; it does not rely on reading sibling package files from the script.
 
 ## Suggested price
-$9.99 one-time, as a testable launch hypothesis within Agensi's published $5–15 range for focused skills. Consider a free launch only if discovery is more valuable than immediate monetization. Review conversion and refund data before changing price.
+$9.99 one-time as a launch hypothesis. The listing is free and non-exclusive; Agensi's creator share is 70%. Compare conversion and refund data before changing price.
 
 ## Evidence and limitations
 - Source repository: https://github.com/m4stanuj/LeadSniper
 - Offline review skill: https://github.com/m4stanuj/LeadSniper/tree/main/skills/leadsniper-review
-- Sample and test files are present in the repository.
+- The included sample is synthetic; no customer data is bundled.
 - This product is the isolated offline review skill, not the full repository's scanners, scrapers, SMTP engine, or automated bidding scripts.
-- No customer count, conversion rate, paid demand, or revenue is currently verified.
+- Keyword scoring has not been calibrated against labeled historical outcomes; no customer count, conversion rate, paid demand, or revenue is verified.
 
 ## Submission checklist
-- [ ] Run the packaging helper and inspect ZIP contents.
+- [ ] Run the packaging helper and inspect the ZIP layout.
 - [ ] Run unit tests and CI on the packaging branch.
 - [ ] Review license provenance for every included file.
+- [ ] Test the skill with a supported agent using Agensi's script execution model.
 - [ ] Run Agensi's automated security scan on the exact ZIP.
 - [ ] Complete creator payout setup only after owner approval.
 - [ ] Submit and publish only after explicit approval.
