@@ -13,6 +13,7 @@ SOURCE_FILES = (
     "LICENSE",
     "scripts/rank.py",
     "references/sample.json",
+    "references/example-output.json",
     "references/method.md",
 )
 PACKAGE_FILES = tuple((name, f"{ARCHIVE_ROOT}/{name}") for name in SOURCE_FILES)
