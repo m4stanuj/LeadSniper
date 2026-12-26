@@ -16,6 +16,7 @@ def make_skill(root: Path) -> Path:
     (skill / "LICENSE").write_text("MIT", encoding="utf-8")
     (skill / "scripts" / "rank.py").write_text("print('ok')", encoding="utf-8")
     (skill / "references" / "sample.json").write_text("[]", encoding="utf-8")
+    (skill / "references" / "example-output.json").write_text("[]", encoding="utf-8")
     (skill / "references" / "method.md").write_text("# Method", encoding="utf-8")
     return skill
 
