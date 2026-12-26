@@ -1,6 +1,23 @@
-[
-  {"title": "Just curious about a tutorial", "body": "Student project"},
-  {"title": "Hiring a Python developer", "body": "Budget $500 for CRM automation"},
-  {"title": "How to automate reporting"},
-  {"title": "HOW TO AUTOMATE reporting"}
-]
+{
+  "profile": {
+    "services": ["Python backend", "AI automation", "MCP integrations"]
+  },
+  "briefs": [
+    {
+      "title": "Just curious about a tutorial",
+      "body": "Student project; no paid work."
+    },
+    {
+      "title": "Hiring a Python developer for CRM automation",
+      "body": "Budget $500. Founder needs an integration built next week."
+    },
+    {
+      "title": "Looking for someone to build an AI assistant",
+      "body": "Paid project. Owner wants Python and MCP integration by Friday."
+    },
+    {
+      "title": "Looking for someone to build an AI assistant",
+      "body": "Paid project. Owner wants Python and MCP integration by Friday."
+    }
+  ]
+}
