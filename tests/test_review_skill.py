@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import subprocess
 import sys
@@ -5,10 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from scripts.rank import rank
-
 
 ROOT = Path(__file__).resolve().parents[1] / "skills" / "leadsniper-review"
+SPEC = importlib.util.spec_from_file_location("leadsniper_review_rank", ROOT / "scripts" / "rank.py")
+RANK_MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(RANK_MODULE)
+rank = RANK_MODULE.rank
 
 
 def test_offline_skill_example_runs_from_package_root():
