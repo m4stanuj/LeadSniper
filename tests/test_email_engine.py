@@ -53,19 +53,33 @@ def test_template_personalization_fallback(monkeypatch):
     assert "Hi DevUser," in body_na
 
 
-def test_send_email_requires_connection_and_tracks_counts(monkeypatch):
+def test_send_email_requires_explicit_global_and_per_lead_consent(monkeypatch):
     monkeypatch.setenv("GMAIL_ADDRESS", "sender@example.com")
     monkeypatch.setenv("GMAIL_APP_PASSWORD", "app-pass")
+    monkeypatch.delenv("M4ST_ENABLE_OUTBOUND_EMAIL", raising=False)
     engine = ColdEmailEngine()
-
-    assert engine.send_email("lead@example.com", "Hello", "Body") is False
-
     engine.server = MagicMock()
-    assert engine.send_email("lead@example.com", "Hello", "Body") is True
+
+    assert engine.send_email(
+        "lead@example.com", "Hello", "Body",
+        outreach_consent=True, consent_evidence="user opt-in"
+    ) is False
+    monkeypatch.setenv("M4ST_ENABLE_OUTBOUND_EMAIL", "true")
+    assert engine.send_email("lead@example.com", "Hello", "Body") is False
+    assert engine.sent_count == 0
+    engine.server.send_message.assert_not_called()
+
+    assert engine.send_email(
+        "lead@example.com", "Hello", "Body",
+        outreach_consent=True, consent_evidence="user opt-in"
+    ) is True
     assert engine.sent_count == 1
     assert engine.log[-1]["status"] == "sent"
 
     engine.server.send_message.side_effect = RuntimeError("Relay error")
-    assert engine.send_email("lead2@example.com", "Hello", "Body") is False
+    assert engine.send_email(
+        "lead2@example.com", "Hello", "Body",
+        outreach_consent=True, consent_evidence="user opt-in"
+    ) is False
     assert engine.fail_count == 1
     assert engine.log[-1]["status"].startswith("failed:")
