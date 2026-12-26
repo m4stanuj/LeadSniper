@@ -13,7 +13,7 @@ Prioritize manually supplied freelance and agency project briefs with transparen
 - Deduplicates equivalent brief text and preserves original row references.
 - Reports evidence signals, score, and duplicate row numbers.
 - Produces a shortlist for human review; a high score does not prove budget, intent, or buyer legitimacy.
-- Includes a sample dataset and methodology notes.
+- Includes a synthetic sample dataset, deterministic example output, and methodology notes.
 
 ## Safety and data handling
 - Offline-only skill; no network calls or credentials are required by the packaged review script.
@@ -23,7 +23,7 @@ Prioritize manually supplied freelance and agency project briefs with transparen
 - Human review is required before acting on any result.
 
 ## Package contents
-The ZIP contains one top-level folder, leadsniper-review/, with SKILL.md at that folder's root, plus LICENSE, scripts/rank.py, references/sample.json, and references/method.md. The packaging helper uses an explicit allowlist and excludes repository-wide collectors, GitHub email intelligence, SMTP outreach, environment files, and unrelated code.
+The ZIP contains one top-level folder, leadsniper-review/, with SKILL.md at that folder's root, plus LICENSE, scripts/rank.py, references/sample.json, references/example-output.json, and references/method.md. The packaging helper uses an explicit allowlist and excludes repository-wide collectors, GitHub email intelligence, SMTP outreach, environment files, and unrelated code.
 
 Agensi materializes each included script as a standalone temporary file. The skill therefore runs the supplied script path against a separate temporary JSON input file; it does not rely on reading sibling package files from the script.
 
