@@ -20,15 +20,19 @@ def make_skill(root: Path) -> Path:
     return skill
 
 
-def test_package_has_skill_at_zip_root_and_only_allowlisted_files(tmp_path: Path) -> None:
+def assert_agensi_layout(archive: zipfile.ZipFile, included: tuple[str, ...]) -> None:
+    assert archive.namelist() == list(included)
+    assert all(name.startswith("leadsniper-review/") for name in archive.namelist())
+    assert "leadsniper-review/SKILL.md" in archive.namelist()
+    assert {name.split("/", 1)[0] for name in archive.namelist()} == {"leadsniper-review"}
+
+
+def test_package_has_one_top_level_folder_and_only_allowlisted_files(tmp_path: Path) -> None:
     skill = make_skill(tmp_path)
     output = tmp_path / "dist" / "skill.zip"
     included = package_skill(skill, output)
-    assert included[0] == "SKILL.md"
     with zipfile.ZipFile(output) as archive:
-        assert archive.namelist() == list(included)
-        assert "SKILL.md" in archive.namelist()
-        assert not any(name.startswith("skills/") for name in archive.namelist())
+        assert_agensi_layout(archive, included)
 
 
 def test_package_refuses_missing_required_file(tmp_path: Path) -> None:
@@ -49,6 +53,8 @@ def test_real_leadsniper_skill_packages_successfully(tmp_path: Path) -> None:
     output = tmp_path / "real-skill.zip"
     included = package_skill(skill, output)
     with zipfile.ZipFile(output) as archive:
-        assert archive.namelist() == list(included)
-        assert archive.namelist()[0] == "SKILL.md"
-        assert archive.read("SKILL.md").startswith(b"---\n")
+        assert_agensi_layout(archive, included)
+        content = archive.read("leadsniper-review/SKILL.md")
+        assert content.startswith(b"---\n")
+        assert b"temporary file" in content
+        assert b"scripts/rank.py references/sample.json" not in content
