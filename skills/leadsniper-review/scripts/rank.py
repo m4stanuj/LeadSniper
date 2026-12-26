@@ -5,13 +5,13 @@ import sys
 from pathlib import Path
 
 INTENT_HIGH = (
-    "looking for a developer", "need a developer", "hire a developer",
+    "looking for a developer", "need a developer", "hire a developer", "hiring a developer", "hiring a python developer",
     "freelancer needed", "looking for an agency", "paid project",
     "need help building", "contractor needed", "seeking a developer",
 )
 INTENT_MEDIUM = ("looking for someone", "need help", "can anyone build", "hiring")
 NEED_TERMS = ("build", "develop", "create", "integrate", "automate", "migrate",
-              "fix", "implement", "design", "analyze", "deploy", "maintain")
+              "fix", "implement", "design", "analyze", "deploy", "maintain", "automation", "integration", "built")
 BUDGET_TERMS = ("budget", "paid", "paying", "rate", "compensation", "stipend")
 URGENCY_TERMS = ("urgent", "asap", "immediately", "this week", "next week",
                  "deadline", "by tomorrow", "by monday", "by friday")
