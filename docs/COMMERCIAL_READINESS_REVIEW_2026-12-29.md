@@ -10,7 +10,7 @@
 - License: root `LICENSE` says MIT and names Mast Anuj (m4stanuj), copyright 2026.
 - README: describes public/authorized source collection, scoring, human review, JSON/CSV export; links a GIF and a static `index.html` demo; install uses `pip install -e .[dev]`; tests command is `pytest tests/ -v`.
 - Packaging: `pyproject.toml` declares package `leadsniper` v2.1.0, Python `>=3.9`, setuptools, dependencies including requests, BeautifulSoup, dotenv, OpenAI, ChromaDB, PRAW and Groq; dev extras include pytest, Ruff, Flake8, Black and mypy. README badges say Python 3.10+ and CI matrix is 3.10/3.11: reconcile the supported-version contract.
-- CI: `.github/workflows/ci.yml` runs Ruff and pytest on Python 3.10/3.11 for pushes to main/develop and PRs to main. The referenced test directory/file has not yet been enumerated or run in this review; a CI workflow definition is not evidence of a passing run.
+- CI: `.github/workflows/ci.yml` runs Ruff and pytest on Python 3.10/3.11 for pushes to main/develop and PRs to main. Four test files were enumerated (`test_scraper.py`, `test_leadsniper.py`, `test_review_skill.py`, `test_email_engine.py`); they were not executed in this review. The scraper tests explicitly assert extraction of a non-noreply email from public GitHub commit events, and the email-engine tests exercise SMTP send behavior. A CI workflow definition is not evidence of a passing run.
 - `leadsniper.py`: includes Reddit API and no-auth JSON scraping, intent scoring, template/LLM pitches, export, and optional M4ST/Groq integration.
 - `github_lead_scraper.py`: reads GitHub public user profiles and public push-event commit metadata and returns non-noreply email addresses as leads.
 - `cold_email_engine.py`: connects to Gmail SMTP using credentials from environment variables and can send up to 50 campaign emails with a configurable delay (default 5 seconds), with campaign logs. README says no sends without explicit user action, but this script implements bulk sends directly.
@@ -36,15 +36,12 @@
   https://www.agensi.io/learn/how-to-price-skill-md-skills  
   https://www.agensi.io/learn/how-to-sell-skills-on-agensi
 
-## Proposed listing copy — NOT READY TO SUBMIT
-**Working title:** LeadSniper — Public Business Signal Review  
-**Category:** Business / Research / Sales Operations  
-**Short description:** A review-first workspace for organizing public business signals, explaining fit scores, and exporting a small, human-approved research batch with source context attached.  
-**Long description:** LeadSniper is intended to help independent builders and small teams turn permitted public business information into a traceable research queue. Each candidate should retain its source and retrieval context, show why it was scored, and remain in a review queue until a person approves an export. The offline demo uses synthetic examples. It is not a contact database, email-harvesting tool, automated outreach service, or guarantee of sales results.  
-**Features to claim only after implementation and tests:** source-attributed signal records; explainable fit scoring; duplicate review; synthetic offline demo; human-approved, minimized JSON/CSV export.  
-**Compatibility:** not yet verified as an Agensi SKILL.md package or cross-agent skill.  
-**Price proposal:** first publish as free after safety remediation and successful two-agent tests; consider $5 one-time only after evidence of real usage/feedback. Do not choose subscription until ongoing maintenance value is proven.  
-**Listing status:** draft only; no submission or publication.
+## Best Agensi candidate: existing review-only skill
+The repository already contains `skills/leadsniper-review/SKILL.md`, a much safer and narrower candidate than the broader application. It accepts user-supplied project briefs (up to 500), excludes names/email/private identifiers, uses a local Python 3.10+ scorer, requires manual review, drafts but never sends replies, and explicitly prohibits scraping contact information, uploading briefs, or sending outreach. Its package files are `SKILL.md`, `scripts/rank.py`, `references/method.md`, and synthetic `references/sample.json`.
+
+**Known limitations:** keyword heuristics are not validated for conversion; phrase overlap and negation can inflate scores (e.g. “no budget” may still match “budget”); non-English briefs need manual review; result rows must be mapped back to original input. Existing tests include `tests/test_review_skill.py`, but were not run. Cross-agent compatibility is not yet verified.
+
+A focused Agensi listing draft is saved at `docs/AGENSI_SKILL_LISTING_DRAFT.md` on this branch. Recommendation: free first, then consider $3–$5 one-time only after tests, Claude Code + one other agent validation, and real usage feedback. Do not list the broader LeadSniper app as-is: its legacy collection and SMTP modules have separate privacy/consent blockers.
 
 ## Founder reply status
 A reply draft has been saved in Gmail to Samuel Rose's Dec 26 welcome thread. It accurately says the $0.99 API credit has not yet been used, asks for the current creator checklist/API sandbox guidance, and does not claim test results. It has not been sent.
