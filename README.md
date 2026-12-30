@@ -2,105 +2,77 @@
 
 [![CI Pipeline](https://github.com/m4stanuj/LeadSniper/actions/workflows/ci.yml/badge.svg)](https://github.com/m4stanuj/LeadSniper/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Workflow: Review First](https://img.shields.io/badge/workflow-review--first-00FF9D.svg)]()
 
-<div align="center">
-  <img src="assets/leadsniper-pipeline-demo.gif" alt="LeadSniper Signal Collection & Review-First Scoring Pipeline" width="95%" />
-</div>
+LeadSniper is an experimental B2B project-research workspace. It contains a small, offline, review-first skill alongside older collection and outreach experiments. These are separate components and must not be treated as one marketplace-ready product.
 
-LeadSniper is a B2B lead research workspace for collecting public signals, scoring prospects, reviewing context, and exporting clean lead batches.
+## Agensi skill candidate
 
-Dashboard demo: open [`index.html`](index.html) for a static workspace with a sample lead queue, filters, workflow notes, and export preview.
+The standalone candidate is [skills/leadsniper-review](skills/leadsniper-review/):
 
-## What It Does
+- Accepts user-supplied project briefs (up to 500 rows); it does not discover or scrape contacts.
+- Runs local keyword scoring and exact-text deduplication without network access, API keys or credentials.
+- Returns row-level signals and limitations for human review.
+- Can prepare a reply draft from capabilities supplied by the user; it does not send messages.
+- Requires the reviewer to check false positives, unpaid work, negation, duplicates and service fit.
 
-- Collects lead candidates from public and authorized sources.
-- Keeps source context attached to each lead.
-- Scores prospects by fit, recency, and evidence strength.
-- Supports review-first filtering before export.
-- Exports reviewed batches for downstream outreach tools.
+For an Agensi submission, package only the contents of `skills/leadsniper-review/` (the `SKILL.md`, `scripts/` and `references/` directories). Do not bundle the legacy scrapers, campaign sender, environment files, credentials or real prospect data. Submission remains subject to Agensi's creator and security review; this repository does not claim approval or marketplace availability.
 
-## Architecture
+### Offline skill demo
 
-```mermaid
-graph LR
-    A[Public Sources] --> B[Lead Collector]
-    B --> C[Signal Normalizer]
-    C --> D[Score + Reason]
-    D --> E[Review Queue]
-    E --> F[JSON / CSV Export]
+From the skill directory, run:
+
+```bash
+python scripts/rank.py references/sample.json
 ```
 
-## Installation
+The sample contains synthetic records. No live source, account or API is contacted.
+
+## Legacy experiments — not part of the Agensi package
+
+The repository also contains older Reddit/GitHub collection and SMTP outreach experiments, including `github_lead_scraper.py` and `cold_email_engine.py`. They are not dependencies of the offline review skill and are not included in the Agensi candidate package.
+
+In particular, public profile or commit metadata is not consent to harvest personal email addresses, and rate limiting alone does not make unsolicited bulk outreach appropriate. Do not use these experiments for personal-contact collection or unsolicited messaging. Any future source integration must use documented, authorized access, retain source context, minimize personal data, and leave contact or purchase actions to explicit human approval.
+
+## Core Python workspace
 
 ```bash
 git clone https://github.com/m4stanuj/LeadSniper.git
 cd LeadSniper
-
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
-
-pip install -e .[dev]
+python -m venv .venv
+# Windows: .venv\\Scripts\\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e ".[dev]"
 ```
 
-## Local Demo
-
-### 1. Offline Python Quickstart Demo
-
-Run the offline scoring, template pitch generation, and mixed-schema JSON/CSV export demo (writes to a temporary directory, no API keys required):
-
-```bash
-python demos/quickstart_demo.py
-```
-
-### 2. Static Review Dashboard
-
-```bash
-python -m http.server 8765
-```
-
-Then open:
-
-```text
-http://127.0.0.1:8765/index.html
-```
-
-## Python Scripts
-
-| Script | Purpose |
-|---|---|
-| `leadsniper.py` | Full pipeline: Reddit/GitHub scanning, intent scoring (`0-100`), AI/template pitch generation, dedup, and JSON/CSV export |
-| `leadsniper_fast.py` | Zero-key no-auth Reddit scanner writing `fast_leads.json` |
-| `github_lead_scraper.py` | GitHub user & public commit email intelligence scraper |
-| `fresh_gig_scanner.py` | Targeted freelance/gig subreddit keyword scanner |
-| `cold_email_engine.py` | SMTP outreach engine with AI/template personalization and rate limiting |
-| `revenue_blitz.py` | Opens configured gig target URLs in browser for rapid bidding |
-| `convert_leads.py` | Converts/normalizes exported lead batches |
-
-## Security Notes
-
-- Keep API keys in `.env`; never commit secrets.
-- Use public or explicitly authorized data sources only.
-- Review lead context before exporting or using a list.
-- This repo should not send emails or messages without explicit user action.
-
-## Example Batch Metrics
-
-| Metric | Value |
-|---|---:|
-| Prospects collected | 184 |
-| Qualified leads | 37 |
-| Needs review | 12 |
-| Exported automatically | 0 |
-
-## Tests
+## Tests and lint
 
 ```bash
 pytest tests/ -v
+ruff check .
 ```
+
+The CI workflow tests Python 3.10 and 3.11. A green CI run verifies the checked-in test suite, not the quality of live-source collection, legal compliance, buyer intent, or production readiness.
+
+## Architecture (offline skill)
+
+```mermaid
+graph LR
+  A[User-supplied briefs] --> B[Local validation]
+  B --> C[Keyword scoring and deduplication]
+  C --> D[Evidence and limitations]
+  D --> E[Human review]
+  E --> F[Optional reply draft]
+```
+
+## Known limitations
+
+- Scores are heuristic keyword matches, not proof of budget, buyer intent or project legitimacy.
+- Phrases can overlap; for example, "how to automate" also matches "how to".
+- "No budget" can still receive a high score unless a reviewer checks the source text.
+- Non-English briefs need manual review.
+- Exact-text deduplication does not detect semantic duplicates.
+- The skill does not verify source freshness, employer identity, payment reliability or terms.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
