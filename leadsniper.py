@@ -189,7 +189,7 @@ class RedditScanner:
 
 # ── GitHub Intelligence Scanner ───────────────────────────────────────
 class GitHubScanner:
-    """Scrapes GitHub for B2B leads — emails from public profiles + commit history."""
+    """Collects public GitHub profile metadata; never harvests personal email addresses."""
 
     def __init__(self):
         token = os.getenv("GITHUB_TOKEN", "")
@@ -211,18 +211,6 @@ class GitHubScanner:
         except Exception:
             return None
 
-    def _email_from_events(self, username: str):
-        data = self._fetch_json(f"https://api.github.com/users/{username}/events/public")
-        if not data:
-            return None
-        for event in data:
-            if event.get("type") == "PushEvent":
-                for commit in event.get("payload", {}).get("commits", []):
-                    email = commit.get("author", {}).get("email", "")
-                    if email and "noreply" not in email and "@" in email:
-                        return email
-        return None
-
     def scan(self, queries: list, max_pages: int = 2) -> list:
         leads = []
         for query in queries:
@@ -237,21 +225,16 @@ class GitHubScanner:
                     profile = self._fetch_json(item["url"])
                     if not profile:
                         continue
-                    email = profile.get("email")
-                    if not email:
-                        email = self._email_from_events(username)
-                    if email:
-                        leads.append({
-                            "platform": "github",
-                            "username": username,
-                            "email": email,
-                            "company": profile.get("company", "N/A") or "N/A",
-                            "website": profile.get("blog", "N/A") or "N/A",
-                            "github_url": profile.get("html_url", ""),
-                            "followers": profile.get("followers", 0),
-                            "score": min(100, 30 + profile.get("followers", 0) * 2),
-                        })
-                        print(f"  [+] Lead: {username} | {email} | {profile.get('company','')}")
+                    leads.append({
+                        "platform": "github",
+                        "username": username,
+                        "company": profile.get("company", "N/A") or "N/A",
+                        "website": profile.get("blog", "N/A") or "N/A",
+                        "github_url": profile.get("html_url", ""),
+                        "followers": profile.get("followers", 0),
+                        "score": min(100, 30 + profile.get("followers", 0) * 2),
+                    })
+                    print(f"  [+] Public profile: {username} | {profile.get('company','')}")
                     time.sleep(0.3)
         return leads
 
