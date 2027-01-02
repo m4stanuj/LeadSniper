@@ -1,0 +1,31 @@
+[
+  {
+    "row": 2,
+    "score": 100,
+    "signals": {
+      "hiring": 60,
+      "budget": 80,
+      "$": 50
+    },
+    "duplicates": []
+  },
+  {
+    "row": 3,
+    "score": 45,
+    "signals": {
+      "how to automate": 35,
+      "how to": 10
+    },
+    "duplicates": [4]
+  },
+  {
+    "row": 1,
+    "score": 0,
+    "signals": {
+      "tutorial": 5,
+      "just curious": -20,
+      "student project": -20
+    },
+    "duplicates": []
+  }
+]
